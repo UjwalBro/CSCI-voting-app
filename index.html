@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CSCI Voting App</title>
     <style>
-        /* ------------------ CSS ------------------ */
         body {
             font-family: Arial, sans-serif;
             text-align: center;
@@ -28,7 +27,7 @@
     <p>Yes: <span id="yesCount">0</span></p>
     <p>No: <span id="noCount">0</span></p>
 
-    <!-- ------------------ JavaScript ------------------ -->
+    <!-- JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // ---------- SUPABASE CONNECTION ----------
@@ -46,7 +45,7 @@
         async function loadVotes() {
             const { data, error } = await supabase.from('votes').select('*');
             if (error) {
-                console.error('Error loading votes:', error);
+                console.error('Error loading votes:', error.message);
                 return;
             }
             yesCount.textContent = data.find(v => v.option === 'Yes')?.count || 0;
@@ -57,7 +56,7 @@
         async function vote(option) {
             const { error } = await supabase.rpc('increment_vote', { vote_option: option });
             if (error) {
-                console.error('Error voting:', error);
+                console.error('Error voting:', error.message);
                 return;
             }
             loadVotes();
