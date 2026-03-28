@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSCI Voting App</title>
+    <style>
+        /* ------------------ CSS ------------------ */
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Vote: Do you like this app?</h1>
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+
+    <h2>Current Votes:</h2>
+    <p>Yes: <span id="yesCount">0</span></p>
+    <p>No: <span id="noCount">0</span></p>
+
+    <!-- ------------------ JavaScript ------------------ -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ---------- SUPABASE CONNECTION ----------
+        const supabaseUrl = 'https://hugzjyaowlnjeqqkdmau.supabase.co';
+        const supabaseKey = 'sb_publishable__P6tlhLFbiW4O-pf287uLw_YDBZ2kVn';
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // ---------- DOM Elements ----------
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const yesCount = document.getElementById('yesCount');
+        const noCount = document.getElementById('noCount');
+
+        // ---------- Load current votes ----------
+        async function loadVotes() {
+            const { data, error } = await supabase.from('votes').select('*');
+            if (error) {
+                console.error('Error loading votes:', error);
+                return;
+            }
+            yesCount.textContent = data.find(v => v.option === 'Yes')?.count || 0;
+            noCount.textContent = data.find(v => v.option === 'No')?.count || 0;
+        }
+
+        // ---------- Handle voting ----------
+        async function vote(option) {
+            const { error } = await supabase.rpc('increment_vote', { vote_option: option });
+            if (error) {
+                console.error('Error voting:', error);
+                return;
+            }
+            loadVotes();
+        }
+
+        // ---------- Button listeners ----------
+        yesBtn.addEventListener('click', () => vote('Yes'));
+        noBtn.addEventListener('click', () => vote('No'));
+
+        // ---------- Initial load ----------
+        loadVotes();
+    </script>
+</body>
+</html>
